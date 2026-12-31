@@ -1,0 +1,112 @@
+<resources>
+    <string name="app_name">FireLish</string>
+    <string name="app_tagline">Block the Ads, Keep the Fun!</string>
+
+    <!-- Top bar actions -->
+    <string name="cd_refresh_apps">Refresh installed apps</string>
+    <string name="cd_firewall_info">Firewall settings and privacy info</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_app_icon">%1$s icon</string>
+    <string name="cd_brand_icon">FireLish shield</string>
+
+    <!-- Status indicator -->
+    <string name="status_off">Firewall Off</string>
+    <string name="status_starting">Starting local VPN…</string>
+    <string name="status_active_blocking">Active · Blocking %1$d</string>
+    <string name="status_active_blocking_one">Active · Blocking 1 app</string>
+    <string name="status_active_no_apps">Active · 0 apps blocked</string>
+    <string name="status_idle_no_apps">Idle · Select apps to block</string>
+    <string name="status_permission_needed">VPN permission required</string>
+    <string name="status_revoked">Stopped · VPN revoked</string>
+    <string name="status_error">Firewall error</string>
+
+    <string name="status_sub_isolated">Local VPN · Isolated mode</string>
+    <string name="status_sub_forwarding">Local VPN · Full TUN mode</string>
+    <string name="status_sub_off">No traffic is routed through FireLish</string>
+    <string name="status_sub_blocked_count">%1$d dropped</string>
+    <string name="status_sub_forwarded_count">%1$d forwarded</string>
+
+    <!-- Recovery banners -->
+    <string name="banner_boot_recovery_title">Auto-start restricted after restart</string>
+    <string name="banner_boot_recovery_body">Android paused background VPN startup. Tap Restore to re-enable FireLish.</string>
+    <string name="banner_revoked_title">VPN connection was revoked</string>
+    <string name="banner_revoked_body">Another VPN or system setting disconnected FireLish.</string>
+    <string name="banner_notification_title">Notifications disabled</string>
+    <string name="banner_notification_body">Allow notifications to see active firewall controls.</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Search & filters -->
+    <string name="search_placeholder">Search apps or packages</string>
+    <string name="filter_all">All</string>
+    <string name="filter_games">Games</string>
+    <string name="filter_blocked">Blocked</string>
+    <string name="filter_allowed">Allowed</string>
+
+    <!-- App list item -->
+    <string name="badge_game">GAME</string>
+    <string name="label_blocked">Blocked</string>
+    <string name="label_allowed">Allowed</string>
+    <string name="loading_apps">Loading installed apps…</string>
+    <string name="empty_search_title">No matching apps</string>
+    <string name="empty_search_body">Try a different app name or package ID.</string>
+    <string name="empty_blocked_title">No blocked apps yet</string>
+    <string name="empty_blocked_body">Toggle any game or app to block its internet access locally.</string>
+    <string name="empty_games_title">No games detected</string>
+    <string name="empty_games_body">Apps categorized as games by Android appear here. Check All to select manually.</string>
+    <string name="empty_all_title">No launchable apps found</string>
+    <string name="empty_all_body">Tap refresh in the top bar to scan again.</string>
+
+    <!-- VPN Permission Explanation Dialog -->
+    <string name="vpn_dialog_title">Enable Local VPN Firewall</string>
+    <string name="vpn_dialog_body">FireLish uses Android\'s built-in VpnService directly on your device to block internet traffic for apps you choose.</string>
+    <string name="vpn_dialog_point_local">100% local — no external VPN server or account.</string>
+    <string name="vpn_dialog_point_privacy">Zero analytics, zero tracking, zero traffic logging.</string>
+    <string name="vpn_dialog_point_limit">Android allows one active VPN at a time. Enabling another VPN will disconnect FireLish.</string>
+    <string name="vpn_dialog_cancel">Cancel</string>
+    <string name="vpn_dialog_continue">Continue</string>
+
+    <!-- Settings & Privacy Modal Sheet -->
+    <string name="sheet_title">Firewall Settings &amp; Info</string>
+    <string name="section_engine_mode">Filtering Engine</string>
+    <string name="mode_isolated_title">Isolated Block Mode (Recommended)</string>
+    <string name="mode_isolated_desc">Routes only blocked apps into the local TUN and drops all IPv4 and IPv6 packets. Allowed apps bypass the tunnel natively with zero battery or speed overhead.</string>
+    <string name="mode_forwarding_title">Full TUN Forwarding Mode</string>
+    <string name="mode_forwarding_desc">Routes all apps through the local TUN with UID-based packet filtering and protected IPv4 TCP/UDP/DNS forwarding. IPv6 packets are safely dropped to prevent leaks.</string>
+    <string name="section_startup">Device Restart</string>
+    <string name="pref_autostart_title">Restore after restart</string>
+    <string name="pref_autostart_desc">Attempts to restart FireLish on BOOT_COMPLETED when Android permits and VPN permission is active. Posts a one-tap recovery alert if restricted.</string>
+    <string name="section_rules">Quick Actions</string>
+    <string name="action_clear_blocked">Clear all blocked apps</string>
+    <string name="snackbar_cleared">Cleared %1$d blocked apps</string>
+    <string name="snackbar_undo">Undo</string>
+    <string name="section_privacy">Privacy &amp; Platform Notes</string>
+    <string name="privacy_note_internet">The INTERNET permission is used only for protected socket forwarding in Full TUN Mode. FireLish never sends data to any server.</string>
+    <string name="privacy_note_ipv6">IPv6 safety: dropped inside the TUN in Full TUN Mode (no leaks). Preserved natively for allowed apps in Isolated Mode.</string>
+    <string name="privacy_note_uid">UID lookup: uses ConnectivityManager.getConnectionOwnerUid on Android 10+ and /proc/net fallback on Android 8–9.</string>
+    <string name="section_diagnostics">Live Engine Diagnostics</string>
+    <string name="diag_tun_state">TUN Interface</string>
+    <string name="diag_open">Operational</string>
+    <string name="diag_closed">Closed</string>
+    <string name="diag_packets_dropped">Dropped packets</string>
+    <string name="diag_packets_forwarded">Forwarded packets</string>
+    <string name="diag_active_sessions">Active TCP / UDP</string>
+    <string name="diag_ipv6_dropped">IPv6 dropped (leak guard)</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_status">Firewall status</string>
+    <string name="notif_channel_status_desc">Persistent notification while FireLish local firewall is active.</string>
+    <string name="notif_channel_recovery">Startup recovery</string>
+    <string name="notif_channel_recovery_desc">Alerts when Android prevents automatic firewall restart after reboot.</string>
+    <string name="notif_active_title">FireLish is active</string>
+    <string name="notif_active_text_count">Blocking %1$d selected apps locally</string>
+    <string name="notif_active_text_one">Blocking 1 selected app locally</string>
+    <string name="notif_active_text_none">Local TUN running · 0 apps blocked</string>
+    <string name="notif_action_stop">Turn Off</string>
+    <string name="notif_recovery_title">Tap to restore FireLish</string>
+    <string name="notif_recovery_text">Android restricted automatic startup after restart.</string>
+    <string name="notif_revoked_title">FireLish disconnected</string>
+    <string name="notif_revoked_text">Another VPN or system setting revoked VPN access.</string>
+</resources>

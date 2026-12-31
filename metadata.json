@@ -1,0 +1,6 @@
+{
+  "name": "FireLish",
+  "description": "Lightweight local Android firewall to block internet access for selected offline games.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
