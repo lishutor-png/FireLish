@@ -31,7 +31,7 @@ FireLish implements two real on-device `VpnService` filtering modes (selectable 
 
 ## Building an APK with GitHub Actions
 
-1. Push this project repository to GitHub (the workflow file is at `.github/workflows/build-apk.yml`).
+1. Push this project repository to GitHub (the workflow file is at `.github/workflows/build-apk.yml`). It uses **JDK 21** (required by Robolectric 4.16.1 for API 36 and AGP 9.1.1), accepts Android SDK licenses, and automatically generates a temporary `debug.keystore` if not present.
 2. Open the **Actions** tab in your GitHub repository.
 3. Select **Build FireLish APK** and click **Run workflow** (or push to `main`/`master`).
 4. Once finished, download the `firelish-debug-apk` artifact containing `app-debug.apk`.
