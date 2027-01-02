@@ -12,7 +12,6 @@ enum class FirewallMode(val key: String) {
 
 enum class AppFilter {
   ALL,
-  GAMES,
   BLOCKED,
   ALLOWED,
 }

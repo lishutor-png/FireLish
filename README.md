@@ -1,8 +1,8 @@
 # FireLish
 
-**Block the Ads, Keep the Fun!**
+**Block the Ads, Keep the Fun!** — *Cut the Signal, Silence the Ads.*
 
-FireLish is a lightweight, minimalist native Android local firewall built with Kotlin, Jetpack Compose, DataStore Preferences, and Android's `VpnService`.
+FireLish is a lightweight, Modern Clean native Android local firewall built with Kotlin, Jetpack Compose (Plus Jakarta Sans), DataStore Preferences, and Android's `VpnService`. It features a branded splash screen, a clean dashboard with live firewall status, real blocked/allowed app counters, blocked app previews, and a dedicated Application Management screen with search, `ALL` / `BLOCKED` / `ALLOWED` filters, and multi-selection batch blocking.
 
 ## Architecture
 

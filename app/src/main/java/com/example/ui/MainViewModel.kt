@@ -32,10 +32,12 @@ data class MainUiState(
   val isLoadingApps: Boolean = true,
   val allApps: List<InstalledAppInfo> = emptyList(),
   val visibleApps: List<InstalledAppInfo> = emptyList(),
+  val blockedAppsPreview: List<InstalledAppInfo> = emptyList(),
   val blockedPackages: Set<String> = emptySet(),
   val searchQuery: String = "",
   val selectedFilter: AppFilter = AppFilter.ALL,
-  val gamesCount: Int = 0,
+  val isSelectionMode: Boolean = false,
+  val selectedPackages: Set<String> = emptySet(),
   val blockedCount: Int = 0,
   val allowedCount: Int = 0,
   val engineMode: FirewallMode = FirewallMode.ISOLATED_BLOCK,
@@ -54,6 +56,8 @@ sealed interface UiEvent {
   data class LaunchVpnPermission(val intent: Intent) : UiEvent
 
   data class ClearedBlockedApps(val count: Int, val previous: Set<String>) : UiEvent
+
+  data class BatchUpdated(val count: Int) : UiEvent
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -65,6 +69,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   private val isLoadingAppsFlow = MutableStateFlow(true)
   private val searchQueryFlow = MutableStateFlow("")
   private val selectedFilterFlow = MutableStateFlow(AppFilter.ALL)
+  private val selectionStateFlow = MutableStateFlow(SelectionState())
   private val showVpnDialogFlow = MutableStateFlow(false)
   private val showSettingsSheetFlow = MutableStateFlow(false)
   private val notificationsAllowedFlow =
@@ -79,14 +84,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       isLoadingAppsFlow,
       searchQueryFlow,
       selectedFilterFlow,
-      showVpnDialogFlow,
-    ) { apps, loading, query, filter, showDialog ->
-      LocalControls(apps, loading, query, filter, showDialog)
+      selectionStateFlow,
+    ) { apps, loading, query, filter, selection ->
+      LocalControls(apps, loading, query, filter, selection)
     }
 
   private val overlayStateFlow =
-    combine(showSettingsSheetFlow, notificationsAllowedFlow) { sheet, notifAllowed ->
-      sheet to notifAllowed
+    combine(showVpnDialogFlow, showSettingsSheetFlow, notificationsAllowedFlow) {
+      vpnDialog,
+      sheet,
+      notifAllowed ->
+      OverlayState(vpnDialog, sheet, notifAllowed)
     }
 
   val uiState: StateFlow<MainUiState> =
@@ -97,7 +105,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         FirewallRuntimeState.diagnostics,
         overlayStateFlow,
       ) { controls, prefs, fwState, diag, overlay ->
-        buildUiState(controls, prefs, fwState, diag, overlay.first, overlay.second)
+        buildUiState(controls, prefs, fwState, diag, overlay)
       }
       .stateIn(
         scope = viewModelScope,
@@ -130,6 +138,56 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
   fun onFilterSelected(filter: AppFilter) {
     selectedFilterFlow.value = filter
+  }
+
+  fun toggleSelectionMode() {
+    val current = selectionStateFlow.value
+    selectionStateFlow.value =
+      if (current.active) {
+        SelectionState(active = false, selectedPackages = emptySet())
+      } else {
+        SelectionState(active = true, selectedPackages = emptySet())
+      }
+  }
+
+  fun exitSelectionMode() {
+    selectionStateFlow.value = SelectionState()
+  }
+
+  fun togglePackageSelected(packageName: String) {
+    val current = selectionStateFlow.value
+    val next = current.selectedPackages.toMutableSet()
+    if (!next.add(packageName)) {
+      next.remove(packageName)
+    }
+    selectionStateFlow.value = SelectionState(active = true, selectedPackages = next)
+  }
+
+  fun selectAllVisible() {
+    val visible = uiState.value.visibleApps.map { it.packageName }.toSet()
+    selectionStateFlow.value = SelectionState(active = true, selectedPackages = visible)
+  }
+
+  fun clearSelection() {
+    selectionStateFlow.value = selectionStateFlow.value.copy(selectedPackages = emptySet())
+  }
+
+  fun applyBatchBlocked(blocked: Boolean) {
+    val targets = selectionStateFlow.value.selectedPackages
+    if (targets.isEmpty()) return
+    val currentBlocked = uiState.value.blockedPackages.toMutableSet()
+    if (blocked) {
+      currentBlocked.addAll(targets)
+    } else {
+      currentBlocked.removeAll(targets)
+    }
+    selectionStateFlow.value = SelectionState()
+    viewModelScope.launch {
+      // Single atomic DataStore edit so active VPN receives at most one rule update
+      prefsRepository.replaceBlockedPackages(currentBlocked)
+      notifyServiceRulesChanged()
+      _events.tryEmit(UiEvent.BatchUpdated(targets.size))
+    }
   }
 
   fun setSettingsSheetVisible(visible: Boolean) {
@@ -254,7 +312,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Intent(appContext, FireLishVpnService::class.java).apply {
           action = FireLishVpnService.ACTION_STOP
         }
-      // Always stop cleanly without triggering foreground service start restrictions
       val stopped = runCatching { appContext.startService(intent) }.isSuccess
       if (!stopped) {
         appContext.stopService(Intent(appContext, FireLishVpnService::class.java))
@@ -265,7 +322,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
   private fun notifyServiceRulesChanged() {
     val state = FirewallRuntimeState.state.value
-    if (state is FirewallState.Active || state is FirewallState.Idle || state is FirewallState.Starting) {
+    if (
+      state is FirewallState.Active ||
+        state is FirewallState.Idle ||
+        state is FirewallState.Starting
+    ) {
       val intent =
         Intent(appContext, FireLishVpnService::class.java).apply {
           action = FireLishVpnService.ACTION_UPDATE_RULES
@@ -279,15 +340,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     prefs: FirewallPreferences,
     fwState: FirewallState,
     diag: FirewallDiagnostics,
-    showSettingsSheet: Boolean,
-    notificationsAllowed: Boolean,
+    overlay: OverlayState,
   ): MainUiState {
     val apps = controls.apps
     val blockedSet = prefs.blockedPackages
     val query = controls.query.trim().lowercase()
 
-    val gamesCount = apps.count { it.isGame }
-    val blockedCount = apps.count { it.packageName in blockedSet }
+    val blockedApps =
+      apps
+        .filter { it.packageName in blockedSet }
+        .sortedBy { it.label.lowercase() }
+
+    val blockedCount = blockedApps.size
     val allowedCount = apps.size - blockedCount
 
     val filtered =
@@ -296,7 +360,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .filter { app ->
           when (controls.filter) {
             AppFilter.ALL -> true
-            AppFilter.GAMES -> app.isGame
             AppFilter.BLOCKED -> app.packageName in blockedSet
             AppFilter.ALLOWED -> app.packageName !in blockedSet
           }
@@ -308,7 +371,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         .sortedWith(
           compareByDescending<InstalledAppInfo> { it.packageName in blockedSet }
-            .thenByDescending { it.isGame }
             .thenBy { it.label.lowercase() }
         )
         .toList()
@@ -320,16 +382,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val showBootBanner = isServiceStopped && prefs.bootRecoveryNeeded
     val showRevokedBanner =
-      (fwState is FirewallState.Revoked) || (isServiceStopped && prefs.lastRevoked && !showBootBanner)
+      (fwState is FirewallState.Revoked) ||
+        (isServiceStopped && prefs.lastRevoked && !showBootBanner)
 
     return MainUiState(
       isLoadingApps = controls.isLoading,
       allApps = apps,
       visibleApps = filtered,
+      blockedAppsPreview = blockedApps,
       blockedPackages = blockedSet,
       searchQuery = controls.query,
       selectedFilter = controls.filter,
-      gamesCount = gamesCount,
+      isSelectionMode = controls.selection.active,
+      selectedPackages = controls.selection.selectedPackages,
       blockedCount = blockedCount,
       allowedCount = allowedCount,
       engineMode = prefs.engineMode,
@@ -337,19 +402,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       vpnExplanationAccepted = prefs.vpnExplanationAccepted,
       showBootRecoveryBanner = showBootBanner,
       showRevokedBanner = showRevokedBanner,
-      notificationsAllowed = notificationsAllowed,
+      notificationsAllowed = overlay.notificationsAllowed,
       firewallState = fwState,
       diagnostics = diag,
-      showVpnExplanationDialog = controls.showVpnDialog,
-      showSettingsSheet = showSettingsSheet,
+      showVpnExplanationDialog = overlay.showVpnDialog,
+      showSettingsSheet = overlay.showSettingsSheet,
     )
   }
+
+  private data class SelectionState(
+    val active: Boolean = false,
+    val selectedPackages: Set<String> = emptySet(),
+  )
 
   private data class LocalControls(
     val apps: List<InstalledAppInfo>,
     val isLoading: Boolean,
     val query: String,
     val filter: AppFilter,
+    val selection: SelectionState,
+  )
+
+  private data class OverlayState(
     val showVpnDialog: Boolean,
+    val showSettingsSheet: Boolean,
+    val notificationsAllowed: Boolean,
   )
 }

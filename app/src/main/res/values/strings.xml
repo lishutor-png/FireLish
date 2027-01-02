@@ -1,30 +1,64 @@
 <resources>
     <string name="app_name">FireLish</string>
     <string name="app_tagline">Block the Ads, Keep the Fun!</string>
+    <string name="splash_tagline_punch">Cut the Signal, Silence the Ads.</string>
+    <string name="splash_tagline_sub">No internet means zero unwanted ads while you play.</string>
+    <string name="splash_footer">100% Local On-Device Firewall</string>
 
-    <!-- Top bar actions -->
+    <!-- Navigation & top bar actions -->
     <string name="cd_refresh_apps">Refresh installed apps</string>
-    <string name="cd_firewall_info">Firewall settings and privacy info</string>
+    <string name="cd_firewall_info">Firewall settings</string>
     <string name="cd_clear_search">Clear search</string>
+    <string name="cd_back">Back</string>
     <string name="cd_app_icon">%1$s icon</string>
-    <string name="cd_brand_icon">FireLish shield</string>
+    <string name="cd_brand_icon">FireLish logo</string>
+    <string name="cd_toggle_multiselect">Toggle multi-select mode</string>
 
-    <!-- Status indicator -->
-    <string name="status_off">Firewall Off</string>
-    <string name="status_starting">Starting local VPN…</string>
-    <string name="status_active_blocking">Active · Blocking %1$d</string>
+    <!-- Dashboard status card -->
+    <string name="status_badge_active">ACTIVE</string>
+    <string name="status_badge_inactive">INACTIVE</string>
+    <string name="status_badge_starting">STARTING</string>
+    <string name="status_badge_idle">IDLE</string>
+    <string name="status_badge_revoked">REVOKED</string>
+    <string name="status_badge_error">ERROR</string>
+
+    <string name="status_off">Firewall Inactive</string>
+    <string name="status_starting">Starting Local VPN…</string>
+    <string name="status_active_blocking">Active · Blocking %1$d apps</string>
     <string name="status_active_blocking_one">Active · Blocking 1 app</string>
     <string name="status_active_no_apps">Active · 0 apps blocked</string>
-    <string name="status_idle_no_apps">Idle · Select apps to block</string>
-    <string name="status_permission_needed">VPN permission required</string>
-    <string name="status_revoked">Stopped · VPN revoked</string>
-    <string name="status_error">Firewall error</string>
+    <string name="status_idle_no_apps">Standby · No apps selected</string>
+    <string name="status_permission_needed">VPN Permission Required</string>
+    <string name="status_revoked">Disconnected · VPN Revoked</string>
+    <string name="status_error">Service Unavailable</string>
 
-    <string name="status_sub_isolated">Local VPN · Isolated mode</string>
-    <string name="status_sub_forwarding">Local VPN · Full TUN mode</string>
+    <string name="status_desc_off">Tap the switch to block internet for selected apps locally.</string>
+    <string name="status_desc_starting">Establishing the local TUN firewall interface…</string>
+    <string name="status_desc_idle">Select at least one app below to activate Isolated Block Mode.</string>
+    <string name="status_desc_active_isolated">Selected apps are blocked locally. Allowed apps stay at full speed.</string>
+    <string name="status_desc_active_forwarding">Full TUN forwarding active with UID filtering and IPv6 leak guard.</string>
+    <string name="status_desc_permission">Allow Android\'s local VPN permission to enable blocking.</string>
+    <string name="status_desc_revoked">Another VPN or system setting disconnected FireLish.</string>
+
+    <string name="status_sub_isolated">Isolated Block Mode</string>
+    <string name="status_sub_forwarding">Full TUN Forwarding Mode</string>
     <string name="status_sub_off">No traffic is routed through FireLish</string>
-    <string name="status_sub_blocked_count">%1$d dropped</string>
-    <string name="status_sub_forwarded_count">%1$d forwarded</string>
+
+    <!-- Dashboard statistics -->
+    <string name="stat_blocked_title">Blocked Apps</string>
+    <string name="stat_allowed_title">Allowed Apps</string>
+    <string name="stat_blocked_sub">Selected to block</string>
+    <string name="stat_allowed_sub">Open to internet</string>
+
+    <!-- Blocked preview section -->
+    <string name="section_blocked_preview">Blocked Applications</string>
+    <string name="action_manage_apps">Manage Apps</string>
+    <string name="action_view_all">View All</string>
+    <string name="preview_empty_title">No apps blocked yet</string>
+    <string name="preview_empty_body">Pick offline games or apps to cut their internet and silence ads.</string>
+    <string name="preview_more_count">+%1$d more blocked</string>
+    <string name="manage_card_title">Application Management</string>
+    <string name="manage_card_sub">%1$d launchable apps installed · Search, filter &amp; batch block</string>
 
     <!-- Recovery banners -->
     <string name="banner_boot_recovery_title">Auto-start restricted after restart</string>
@@ -36,28 +70,38 @@
     <string name="action_restore">Restore</string>
     <string name="action_allow">Allow</string>
     <string name="action_dismiss">Dismiss</string>
-    <string name="action_retry">Retry</string>
+
+    <!-- App management screen -->
+    <string name="apps_screen_title">Manage Applications</string>
+    <string name="apps_screen_subtitle">%1$d blocked · %2$d allowed</string>
+    <string name="apps_selected_count">%1$d selected</string>
+    <string name="action_select_visible">Select All</string>
+    <string name="action_clear_selection">Clear</string>
+    <string name="action_block_selected">Block Selected</string>
+    <string name="action_allow_selected">Allow Selected</string>
+    <string name="action_select_mode">Select</string>
+    <string name="action_done">Done</string>
 
     <!-- Search & filters -->
-    <string name="search_placeholder">Search apps or packages</string>
-    <string name="filter_all">All</string>
-    <string name="filter_games">Games</string>
-    <string name="filter_blocked">Blocked</string>
-    <string name="filter_allowed">Allowed</string>
+    <string name="search_placeholder">Search apps by name or package</string>
+    <string name="filter_all">ALL</string>
+    <string name="filter_blocked">BLOCKED</string>
+    <string name="filter_allowed">ALLOWED</string>
 
     <!-- App list item -->
     <string name="badge_game">GAME</string>
-    <string name="label_blocked">Blocked</string>
-    <string name="label_allowed">Allowed</string>
-    <string name="loading_apps">Loading installed apps…</string>
+    <string name="label_blocked">BLOCKED</string>
+    <string name="label_allowed">ALLOWED</string>
+    <string name="loading_apps">Loading launchable apps…</string>
     <string name="empty_search_title">No matching apps</string>
-    <string name="empty_search_body">Try a different app name or package ID.</string>
+    <string name="empty_search_body">Try another app name or clear your search.</string>
     <string name="empty_blocked_title">No blocked apps yet</string>
-    <string name="empty_blocked_body">Toggle any game or app to block its internet access locally.</string>
-    <string name="empty_games_title">No games detected</string>
-    <string name="empty_games_body">Apps categorized as games by Android appear here. Check All to select manually.</string>
+    <string name="empty_blocked_body">Toggle any app or use multi-select to block it locally.</string>
+    <string name="empty_allowed_title">All visible apps are blocked</string>
+    <string name="empty_allowed_body">Switch to ALL or BLOCKED to manage existing rules.</string>
     <string name="empty_all_title">No launchable apps found</string>
     <string name="empty_all_body">Tap refresh in the top bar to scan again.</string>
+    <string name="snackbar_updated_batch">Updated %1$d apps</string>
 
     <!-- VPN Permission Explanation Dialog -->
     <string name="vpn_dialog_title">Enable Local VPN Firewall</string>
@@ -69,10 +113,10 @@
     <string name="vpn_dialog_continue">Continue</string>
 
     <!-- Settings & Privacy Modal Sheet -->
-    <string name="sheet_title">Firewall Settings &amp; Info</string>
+    <string name="sheet_title">Firewall Settings</string>
     <string name="section_engine_mode">Filtering Engine</string>
-    <string name="mode_isolated_title">Isolated Block Mode (Recommended)</string>
-    <string name="mode_isolated_desc">Routes only blocked apps into the local TUN and drops all IPv4 and IPv6 packets. Allowed apps bypass the tunnel natively with zero battery or speed overhead.</string>
+    <string name="mode_isolated_title">Isolated Block Mode (Default)</string>
+    <string name="mode_isolated_desc">Routes only blocked apps into the local TUN and drops all IPv4 and IPv6 packets. Allowed apps bypass the tunnel natively with zero overhead.</string>
     <string name="mode_forwarding_title">Full TUN Forwarding Mode</string>
     <string name="mode_forwarding_desc">Routes all apps through the local TUN with UID-based packet filtering and protected IPv4 TCP/UDP/DNS forwarding. IPv6 packets are safely dropped to prevent leaks.</string>
     <string name="section_startup">Device Restart</string>
@@ -86,24 +130,23 @@
     <string name="privacy_note_internet">The INTERNET permission is used only for protected socket forwarding in Full TUN Mode. FireLish never sends data to any server.</string>
     <string name="privacy_note_ipv6">IPv6 safety: dropped inside the TUN in Full TUN Mode (no leaks). Preserved natively for allowed apps in Isolated Mode.</string>
     <string name="privacy_note_uid">UID lookup: uses ConnectivityManager.getConnectionOwnerUid on Android 10+ and /proc/net fallback on Android 8–9.</string>
-    <string name="section_diagnostics">Live Engine Diagnostics</string>
+    <string name="section_diagnostics">Live Engine Status</string>
     <string name="diag_tun_state">TUN Interface</string>
     <string name="diag_open">Operational</string>
     <string name="diag_closed">Closed</string>
-    <string name="diag_packets_dropped">Dropped packets</string>
-    <string name="diag_packets_forwarded">Forwarded packets</string>
-    <string name="diag_active_sessions">Active TCP / UDP</string>
+    <string name="diag_engine">Active Engine</string>
+    <string name="diag_blocked_uids">Blocked UIDs</string>
     <string name="diag_ipv6_dropped">IPv6 dropped (leak guard)</string>
 
-    <!-- Notifications -->
+    <!-- Notifications (Stage 6 wording) -->
     <string name="notif_channel_status">Firewall status</string>
     <string name="notif_channel_status_desc">Persistent notification while FireLish local firewall is active.</string>
     <string name="notif_channel_recovery">Startup recovery</string>
     <string name="notif_channel_recovery_desc">Alerts when Android prevents automatic firewall restart after reboot.</string>
-    <string name="notif_active_title">FireLish is active</string>
-    <string name="notif_active_text_count">Blocking %1$d selected apps locally</string>
-    <string name="notif_active_text_one">Blocking 1 selected app locally</string>
-    <string name="notif_active_text_none">Local TUN running · 0 apps blocked</string>
+    <string name="notif_active_title">FireLish — Local Firewall Active</string>
+    <string name="notif_active_text_count">Selected applications are blocked locally.</string>
+    <string name="notif_active_text_one">Selected applications are blocked locally.</string>
+    <string name="notif_active_text_none">Standby — no applications selected to block.</string>
     <string name="notif_action_stop">Turn Off</string>
     <string name="notif_recovery_title">Tap to restore FireLish</string>
     <string name="notif_recovery_text">Android restricted automatic startup after restart.</string>
